@@ -11,7 +11,9 @@ class UpdateUserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return !$this->has('two_factor_enabled')
+            || $this->user()->group === 'admins'
+            || $this->user()->is($this->route('user'));
     }
 
     /**
@@ -26,6 +28,7 @@ class UpdateUserRequest extends FormRequest
             'email' => 'required|email',
             'group' => 'string|required',
             'status' => 'string|required',
+            'two_factor_enabled' => ['sometimes', 'boolean'],
         ];
     }
 }

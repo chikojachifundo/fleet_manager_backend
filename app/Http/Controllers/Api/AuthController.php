@@ -11,24 +11,27 @@ use Illuminate\Support\Facades\Mail;
 
 class AuthController extends Controller
 {
-    /**
-     * Step 1: Validate credentials and send OTP.
-     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
         ]);
 
-        if (!Auth::attempt($credentials)) {
+        $guard = Auth::guard('web');
+
+        if (!$guard->once($credentials)) {
             return response()->json([
                 'message' => 'Invalid credentials',
             ], 401);
         }
 
         /** @var User $user */
-        $user = Auth::user();
+        $user = $guard->user();
+
+        if (!$user->two_factor_enabled) {
+            return $this->authenticatedResponse($user);
+        }
 
         // Generate 6-digit OTP
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -66,6 +69,7 @@ class AuthController extends Controller
         }
 
         if (
+            !$user->two_factor_enabled ||
             !$user->two_factor_code ||
             $user->two_factor_code !== $request->otp ||
             !$user->two_factor_expires_at ||
@@ -76,14 +80,28 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // Clear OTP after successful verification
-        $user->two_factor_code = null;
-        $user->two_factor_expires_at = null;
-        $user->save();
+        $consumed = User::whereKey($user->id)
+            ->where('two_factor_enabled', true)
+            ->where('two_factor_code', $user->two_factor_code)
+            ->where('two_factor_expires_at', '>=', now())
+            ->update([
+                'two_factor_code' => null,
+                'two_factor_expires_at' => null,
+            ]);
 
+        if (!$consumed) {
+            return response()->json(['message' => 'Invalid or expired OTP.'], 401);
+        }
+
+        return $this->authenticatedResponse($user);
+    }
+
+    private function authenticatedResponse(User $user)
+    {
         $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([
+            'requires_2fa' => false,
             'user' => $user,
             'token' => $token,
         ]);

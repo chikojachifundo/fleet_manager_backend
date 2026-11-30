@@ -7,6 +7,23 @@ use Illuminate\Support\Facades\Hash;
 
 class AccountSettingsController extends Controller
 {
+    public function updateTwoFactor(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $validated = $request->validate([
+            'two_factor_enabled' => ['required', 'boolean'],
+        ]);
+
+        $user = $request->user();
+        $user->two_factor_enabled = $validated['two_factor_enabled'];
+        $user->two_factor_code = null;
+        $user->two_factor_expires_at = null;
+        $user->save();
+
+        return response()->json([
+            'two_factor_enabled' => $user->two_factor_enabled,
+        ]);
+    }
+
     public function changePassword(Request $request): \Illuminate\Http\JsonResponse
     {
         $request->validate([

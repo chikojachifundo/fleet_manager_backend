@@ -59,8 +59,12 @@ class VehicleCertificateReportController extends Controller
                 'category' => $vehicle->category,
                 'insurance_status' => $this->getStatus($insurance?->expiry_date),
                 'cof_status' => $this->getStatus($cof?->expiry_date),
-                'insurance_expiry' => $insurance?->expiry_date,
-                'cof_expiry' => $cof?->expiry_date,
+                'insurance_expiry' => filled($insurance?->expiry_date)
+                    ? Carbon::createFromFormat('Y-m-d', $insurance->expiry_date)->format('d-M-Y')
+                    : null,
+                'cof_expiry' => filled($cof?->expiry_date)
+                    ? Carbon::createFromFormat('Y-m-d', $cof->expiry_date)->format('d-M-Y')
+                    : null,
             ];
         }
         return $report;

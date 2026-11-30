@@ -21,6 +21,10 @@ class User extends Authenticatable implements Auditable
      * @var list<string>
      */
     protected $guarded = [];
+
+    protected $attributes = ['two_factor_enabled' => true];
+
+    protected $auditExclude = ['two_factor_code', 'two_factor_expires_at'];
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -29,6 +33,8 @@ class User extends Authenticatable implements Auditable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_code',
+        'two_factor_expires_at',
     ];
 
     /**
@@ -41,6 +47,7 @@ class User extends Authenticatable implements Auditable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_enabled' => 'boolean',
         ];
     }
 }

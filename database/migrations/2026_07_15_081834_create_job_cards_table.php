@@ -12,7 +12,9 @@ return new class extends Migration {
     {
         Schema::create('job_cards', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vehicle_id')->constrained('vehicles');
+            $table->enum('type',['vehicle','horse','trailer','component','other'])->default('other');
+            $table->foreignId('vehicle_id')->nullable()->constrained('vehicles');
+            $table->date('date');
             $table->foreignId('opened_by')->constrained('users');
             $table->enum('status', ['pending', 'accepted', 'rejected'])->default('pending');
             $table->timestamps();

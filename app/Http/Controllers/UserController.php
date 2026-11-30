@@ -15,7 +15,7 @@ class UserController extends Controller
     public function index()
     {
         return response()->json([
-            'users' => User::all()
+            'users' => User::where('group', '!=', 'drivers')->get()
         ]);
     }
 
@@ -61,7 +61,14 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user)
     {
-        $user->update($request->validated());
+        $user->fill($request->validated());
+
+        if ($user->isDirty('two_factor_enabled')) {
+            $user->two_factor_code = null;
+            $user->two_factor_expires_at = null;
+        }
+
+        $user->save();
         return response()->json([
             'message' => 'User updated successfully'
         ]);

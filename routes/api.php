@@ -184,4 +184,5 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/audit-trails', [AuditTrailController::class, 'index']);
 
     Route::post('/account/password/change', [AccountSettingsController::class, 'changePassword'])->name('account.password.change');
+    Route::patch('/account/two-factor', [AccountSettingsController::class, 'updateTwoFactor'])->name('account.two-factor.update');
 });
