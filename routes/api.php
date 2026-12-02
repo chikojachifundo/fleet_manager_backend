@@ -31,6 +31,7 @@ use App\Http\Controllers\Reports\ConsignmentsReportController;
 use App\Http\Controllers\Reports\ExpensesReportController;
 use App\Http\Controllers\Reports\VehicleCertificateReportController;
 use App\Http\Controllers\SparePartCodeController;
+use App\Http\Controllers\SparePartCodeImportController;
 use App\Http\Controllers\SparePartController;
 use App\Http\Controllers\StoresDashboardController;
 use App\Http\Controllers\TyreController;
@@ -105,7 +106,12 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('stores/dashboard', StoresDashboardController::class);
     Route::post('spares/requisitions/approve', ApproveIncomingSparePartRequisition::class)->name('spares.requisitions.approve');
 
+    Route::get('sparePartCodes/template', [SparePartCodeImportController::class, 'template']);
+    Route::post('sparePartCodes/import/preview', [SparePartCodeImportController::class, 'preview']);
+    Route::post('sparePartCodes/import/commit', [SparePartCodeImportController::class, 'commit']);
     Route::resource('sparePartCodes', SparePartCodeController::class);
+    Route::get('spareParts/template', [DownloadTemplateController::class, 'downloadSparePartsTemplate'])->name('spareParts.template');
+    Route::post('spareParts/import', [SparePartController::class, 'import'])->name('spareParts.import');
     Route::resource('spareParts', SparePartController::class);
     Route::resource('incomingSparePartsRequisition', IncomingSparePartRequisitionController::class);
 

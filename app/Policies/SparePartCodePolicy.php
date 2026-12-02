@@ -8,6 +8,11 @@ use Illuminate\Auth\Access\Response;
 
 class SparePartCodePolicy
 {
+    public function import(User $user): bool
+    {
+        return $user->group === 'admins';
+    }
+
     /**
      * Determine whether the user can view any models.
      */

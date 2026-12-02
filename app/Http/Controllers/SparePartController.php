@@ -2,15 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Imports\SparePartsImport;
 use App\Models\SparePart;
 use App\Http\Requests\StoreSparePartRequest;
 use App\Http\Requests\UpdateSparePartRequest;
 use App\Models\SparePartCode;
 use App\Models\Store;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SparePartController extends Controller
 {
+    public function import(Request $request, SparePartsImport $import): JsonResponse
+    {
+        abort_unless(in_array($request->user()->group, ['admins', 'stores'], true), 403);
+
+        $validated = $request->validate(['file' => ['required', 'file', 'mimes:xlsx', 'max:5120']]);
+
+        return response()->json([
+            'imported' => $import->import($validated['file'], $request->user()->id),
+        ], 201);
+    }
+
     /**
      * Display a listing of the resource.
      */

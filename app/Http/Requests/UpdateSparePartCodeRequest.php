@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateSparePartCodeRequest extends FormRequest
 {
@@ -22,7 +23,7 @@ class UpdateSparePartCodeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => 'required',
+            'code' => ['required', Rule::unique('spare_part_codes', 'code')->ignore($this->route('sparePartCode'))],
             'name' => 'required|string',
             'model' => 'nullable|string|min:3',
             'manufacturer' => 'nullable|string|min:3',
