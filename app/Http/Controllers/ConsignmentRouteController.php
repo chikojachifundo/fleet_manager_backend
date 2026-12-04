@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\ConsignmentRoute;
 use App\Http\Requests\StoreConsignmentRouteRequest;
 use App\Http\Requests\UpdateConsignmentRouteRequest;
-use function MongoDB\Driver\Monitoring\removeSubscriber;
 
 class ConsignmentRouteController extends Controller
 {
@@ -43,7 +42,7 @@ class ConsignmentRouteController extends Controller
      */
     public function show(ConsignmentRoute $consignmentRoute)
     {
-        //
+        return response()->json(['consignmentRoute' => $consignmentRoute]);
     }
 
     /**
@@ -51,7 +50,7 @@ class ConsignmentRouteController extends Controller
      */
     public function edit(ConsignmentRoute $consignmentRoute)
     {
-        //
+        return $this->show($consignmentRoute);
     }
 
     /**
@@ -59,7 +58,12 @@ class ConsignmentRouteController extends Controller
      */
     public function update(UpdateConsignmentRouteRequest $request, ConsignmentRoute $consignmentRoute)
     {
-        //
+        $consignmentRoute->update($request->validated());
+
+        return response()->json([
+            'message' => 'Consignment route updated',
+            'consignmentRoute' => $consignmentRoute->refresh(),
+        ]);
     }
 
     /**

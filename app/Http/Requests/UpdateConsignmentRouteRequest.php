@@ -2,18 +2,10 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
-class UpdateConsignmentRouteRequest extends FormRequest
+class UpdateConsignmentRouteRequest extends StoreConsignmentRouteRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return false;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -21,8 +13,15 @@ class UpdateConsignmentRouteRequest extends FormRequest
      */
     public function rules(): array
     {
+        $route = $this->route('consignmentRoute');
+        $required = $this->isMethod('PATCH') ? ['sometimes', 'required'] : ['required'];
+
         return [
-            //
+            'code' => [...$required, 'string', 'max:255', Rule::unique('consignment_routes', 'code')->ignore($route)],
+            'name' => [...$required, 'string', 'max:255', Rule::unique('consignment_routes', 'name')->ignore($route)],
+            'mileage' => [...$required, 'numeric', 'between:1,999999.99'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'status' => ['sometimes', Rule::in(['active', 'inactive', 'banned'])],
         ];
     }
 }

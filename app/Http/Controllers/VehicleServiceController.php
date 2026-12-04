@@ -54,14 +54,21 @@ class VehicleServiceController extends Controller
             // 2. Check consignment status
             if (!in_array($consignment->status, ['pending', 'approved'])) {
                 return response()->json([
-                    'message' => 'Fuel cannot be booked. Consignment is already delivered.'
+                    'message' => 'Vehicle service can only be booked against a pending or approved consignment.'
                 ], 422);
             }
 
             // 3. Check if vehicle belongs to consignment
-            if (!in_array($data['vehicle_id'], [$consignment->vehicle_id, $consignment->horse_id])) {
+            $attachedVehicleIds = [
+                $consignment->vehicle_id,
+                $consignment->horse_id,
+                $consignment->first_trailer_id,
+                $consignment->second_trailer_id,
+            ];
+            if (!in_array((string) $data['vehicle_id'], array_map('strval', $attachedVehicleIds), true)) {
                 return response()->json([
-                    'message' => 'Selected vehicle is not part of this consignment.'
+                    'message' => 'Selected vehicle is not part of this consignment.',
+                    'errors' => ['vehicle_id' => ['Select a vehicle attached to this consignment.']],
                 ], 422);
             }
 
@@ -83,19 +90,19 @@ class VehicleServiceController extends Controller
                 'consignment_id' => $data['consignment_id'] ?? null,
                 'date' => $data['date'],
                 'cost' => $data['cost'] ?? null,
-                'contractor' => $data['contractor'],
-                'contractor_contact' => $data['contractor_contact'],
+                'contractor' => $data['contractor'] ?? null,
+                'contractor_contact' => $data['contractor_contact'] ?? null,
                 'initiator' => User::first()->id
 
             ]);
 
-            foreach ($data['spare_parts'] as $key => $value) {
+            foreach ($data['spare_parts'] ?? [] as $value) {
                 SparePartTransaction::create([
                     'vehicle_id' => $data['vehicle_id'],
                     'vehicle_service_id' => $vehicleService->id,
                     'spare_part_id' => $value['spare_part_id'],
                     'quantity' => $value['quantity'],
-                    'description' => $value['description'],
+                    'description' => $value['description'] ?? null,
                     'date' => $data['date'],
                     'initiator' => User::first()->id
                 ]);

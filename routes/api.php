@@ -143,7 +143,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::resource('fuel/transactions', FuelTransactionController::class);
     Route::patch('fuel/transactions/{fuelTransaction}/process', [FuelTransactionActionController::class, 'process']);
 
-    Route::resource('consignment/routes', ConsignmentRouteController::class);
+    Route::resource('consignment/routes', ConsignmentRouteController::class)
+        ->parameters(['routes' => 'consignmentRoute']);
 
     Route::resource('consignments', ConsignmentController::class);
     Route::post('consignments/{consignment}/approve', ApproveConsignmentController::class);
